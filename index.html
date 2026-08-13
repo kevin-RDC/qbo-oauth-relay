@@ -51,8 +51,8 @@
       }
 
       // NOTE: this path must exactly match the local callback route implemented
-      // in the Entrusted app. Currently: /settings/qbo/oauth-callback
-      var target = "http://localhost:8080/settings/qbo/oauth-callback" + query;
+      // in the Entrusted app. Currently: /qbo/callback
+      var target = "http://localhost:8080/qbo/callback" + query;
 
       var link = document.getElementById("manual-link");
       link.href = target;
