@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Connecting to Entrusted Workflow Manager…</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 420px;
+      margin: 90px auto;
+      text-align: center;
+      color: #222;
+      padding: 0 16px;
+    }
+    h2 { font-weight: 600; }
+    p.error { color: #b00020; }
+    a.button {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 10px 22px;
+      background: #2c6ecb;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <h2>Connecting…</h2>
+  <p id="message">Sending you back to Entrusted Workflow Manager on your computer.</p>
+  <a id="manual-link" class="button" href="#" style="display:none;">Continue manually</a>
+
+  <script>
+    (function () {
+      // This page does one job: take whatever QuickBooks sent back in the URL
+      // (an authorization code, or an error) and hand it to the Entrusted app
+      // running on localhost. It never sees or needs the QBO Client Secret,
+      // so there's nothing sensitive stored or exposed here.
+
+      var query = window.location.search; // e.g. "?code=...&state=...&realmId=..."
+      var params = new URLSearchParams(query);
+
+      if (params.get("error")) {
+        document.getElementById("message").textContent =
+          "QuickBooks did not complete the connection (" + params.get("error") + "). " +
+          "You can close this tab and try connecting again from Entrusted Workflow Manager.";
+        document.getElementById("message").className = "error";
+        return;
+      }
+
+      // NOTE: this path must exactly match the local callback route implemented
+      // in the Entrusted app. Currently: /settings/qbo/oauth-callback
+      var target = "http://localhost:8080/settings/qbo/oauth-callback" + query;
+
+      var link = document.getElementById("manual-link");
+      link.href = target;
+      link.style.display = "inline-block";
+
+      // Try the automatic hop first. The visible button above is the fallback
+      // in case a browser ever blocks an https -> http(localhost) redirect.
+      window.location.replace(target);
+    })();
+  </script>
+</body>
+</html>
